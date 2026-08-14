@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-gradient-to-b from-skyblue to-lilac text-ink font-body;
+  min-height: 100vh;
+}
+
+@layer components {
+  .pixel-card {
+    @apply border-2 border-ink rounded-pixel shadow-pixel bg-cream;
+  }
+
+  .pixel-panel {
+    @apply border-2 border-ink rounded-pixel shadow-pixel bg-white;
+  }
+
+  .pixel-btn {
+    @apply inline-flex items-center justify-center gap-2 border-2 border-ink rounded-pixel
+      bg-pastelYellow px-5 py-2.5 font-pixel text-sm text-ink shadow-pixel-sm
+      transition-transform hover:-translate-y-0.5 hover:shadow-pixel active:translate-y-0
+      active:shadow-none disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .pixel-btn-pink {
+    @apply pixel-btn bg-pastelPink;
+  }
+
+  .pixel-btn-mint {
+    @apply pixel-btn bg-pastelMint;
+  }
+
+  .pixel-btn-outline {
+    @apply pixel-btn bg-white;
+  }
+
+  .pixel-btn-sm {
+    @apply border-2 border-ink rounded-md bg-white px-2.5 py-1 font-pixel text-xs text-ink
+      shadow-pixel-sm transition-transform hover:-translate-y-0.5 disabled:opacity-50;
+  }
+
+  .pixel-input {
+    @apply w-full rounded-md border-2 border-ink bg-creamDark px-3 py-2 text-sm text-ink
+      placeholder:text-ink2/50 focus:outline-none focus:ring-2 focus:ring-pastelPink;
+  }
+
+  .pixel-badge {
+    @apply inline-flex items-center rounded-md border-2 border-ink bg-white px-2 py-0.5
+      font-pixel text-[11px] text-ink;
+  }
+
+  .section-title {
+    @apply font-pixel text-2xl text-ink md:text-3xl;
+  }
+}
+
+.prose-post img {
+  @apply my-3 max-w-full rounded-md border-2 border-ink;
+}
+
+.prose-post blockquote {
+  @apply my-3 border-l-4 border-pastelPink bg-cream px-4 py-2 italic text-ink2;
+}
+
+.prose-post a {
+  @apply text-ink2 underline decoration-pastelPink decoration-2 underline-offset-2;
+}
+
+.prose-post hr {
+  @apply my-6 border-0 border-t-2 border-dashed border-lavender;
+}
+
+.prose-post p {
+  @apply my-2 leading-relaxed;
+}
