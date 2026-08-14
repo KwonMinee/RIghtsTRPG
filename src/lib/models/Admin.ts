@@ -1,4 +1,4 @@
-import mongoose, { Schema, models, model } from "mongoose";
+import { Schema, models, model, type Model } from "mongoose";
 
 export interface IAdmin {
   _id: string;
@@ -15,4 +15,10 @@ const AdminSchema = new Schema<IAdmin>({
   createdAt: { type: Date, default: Date.now },
 });
 
-export default models.Admin || model<IAdmin>("Admin", AdminSchema);
+// Cast the cached model explicitly — without this, TS infers a union of
+// `Model<any>` (from the global cache) and `Model<IAdmin>` (from model<>()),
+// and query methods like findOne() fail to type-check because their
+// overloads become incompatible across the union.
+const Admin = (models.Admin as Model<IAdmin>) || model<IAdmin>("Admin", AdminSchema);
+
+export default Admin;

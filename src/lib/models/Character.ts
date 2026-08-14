@@ -1,4 +1,4 @@
-import { Schema, models, model } from "mongoose";
+import { Schema, models, model, type Model } from "mongoose";
 
 export interface ICharacter {
   _id: string;
@@ -37,4 +37,7 @@ const CharacterSchema = new Schema<ICharacter>({
   createdAt: { type: Date, default: Date.now },
 });
 
-export default models.Character || model<ICharacter>("Character", CharacterSchema);
+const Character =
+  (models.Character as Model<ICharacter>) || model<ICharacter>("Character", CharacterSchema);
+
+export default Character;

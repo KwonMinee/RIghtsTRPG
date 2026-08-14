@@ -1,4 +1,4 @@
-import { Schema, models, model, Types } from "mongoose";
+import { Schema, models, model, Types, type Model } from "mongoose";
 
 export interface IScenario {
   _id: string;
@@ -31,4 +31,7 @@ const ScenarioSchema = new Schema<IScenario>({
   createdAt: { type: Date, default: Date.now },
 });
 
-export default models.Scenario || model<IScenario>("Scenario", ScenarioSchema);
+const Scenario =
+  (models.Scenario as Model<IScenario>) || model<IScenario>("Scenario", ScenarioSchema);
+
+export default Scenario;

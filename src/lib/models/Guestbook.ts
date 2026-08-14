@@ -1,4 +1,4 @@
-import { Schema, models, model } from "mongoose";
+import { Schema, models, model, type Model } from "mongoose";
 
 export interface IGuestbook {
   _id: string;
@@ -15,4 +15,7 @@ const GuestbookSchema = new Schema<IGuestbook>({
   createdAt: { type: Date, default: Date.now },
 });
 
-export default models.Guestbook || model<IGuestbook>("Guestbook", GuestbookSchema);
+const Guestbook =
+  (models.Guestbook as Model<IGuestbook>) || model<IGuestbook>("Guestbook", GuestbookSchema);
+
+export default Guestbook;

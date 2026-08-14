@@ -1,4 +1,4 @@
-import { Schema, models, model, Types } from "mongoose";
+import { Schema, models, model, Types, type Model } from "mongoose";
 
 export interface IPost {
   _id: string;
@@ -25,4 +25,6 @@ const PostSchema = new Schema<IPost>({
 
 PostSchema.index({ refType: 1, refId: 1, createdAt: -1 });
 
-export default models.Post || model<IPost>("Post", PostSchema);
+const Post = (models.Post as Model<IPost>) || model<IPost>("Post", PostSchema);
+
+export default Post;

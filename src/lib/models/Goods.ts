@@ -1,4 +1,4 @@
-import { Schema, models, model } from "mongoose";
+import { Schema, models, model, type Model } from "mongoose";
 
 export interface IGoods {
   _id: string;
@@ -17,4 +17,6 @@ const GoodsSchema = new Schema<IGoods>({
   createdAt: { type: Date, default: Date.now },
 });
 
-export default models.Goods || model<IGoods>("Goods", GoodsSchema);
+const Goods = (models.Goods as Model<IGoods>) || model<IGoods>("Goods", GoodsSchema);
+
+export default Goods;
