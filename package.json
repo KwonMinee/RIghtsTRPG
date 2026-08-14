@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "seed": "node scripts/seed.mjs",
-    "cleanup:characters": "node scripts/cleanup-characters.mjs"
+    "cleanup:characters": "node scripts/cleanup-characters.mjs",
+    "reset:characters": "node scripts/reset-characters.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
