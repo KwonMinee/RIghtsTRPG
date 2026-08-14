@@ -38,6 +38,8 @@ export default function DashboardClient() {
   const [guestbook, setGuestbook] = useState<any[]>([]);
   const [guestbookTotal, setGuestbookTotal] = useState(0);
   const [counts, setCounts] = useState({ characters: 0, scenarios: 0, goods: 0, posts: 0 });
+  const [legacyCount, setLegacyCount] = useState(0);
+  const [purging, setPurging] = useState(false);
   const [busy, setBusy] = useState(true);
 
   const loadData = useCallback(async () => {
@@ -94,8 +96,31 @@ export default function DashboardClient() {
       goods: goodsRes.goods.length,
       posts: postsRes.posts.length,
     });
+    setLegacyCount(charsRes.characters.filter((c: any) => !c.slug).length);
     setBusy(false);
   }, []);
+
+  async function handlePurgeLegacy() {
+    if (
+      !window.confirm(
+        `slug가 없는 예전 데이터 ${legacyCount}개를 삭제합니다 (샤로츠/다렉/아로스처럼 정상적으로 만들어진 캐릭터는 건드리지 않습니다). 계속할까요?`
+      )
+    )
+      return;
+    setPurging(true);
+    try {
+      const res = await fetch("/api/characters/purge-legacy", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "삭제에 실패했습니다.");
+        return;
+      }
+      alert(`완료: 캐릭터 ${data.deletedCount}개, 관련 일지 ${data.deletedPosts}개 삭제했습니다.`);
+      loadData();
+    } finally {
+      setPurging(false);
+    }
+  }
 
   useEffect(() => {
     if (!loading && admin) loadData();
@@ -144,8 +169,11 @@ export default function DashboardClient() {
           <h1 className="section-title">관리자 대시보드 (Rights Control)</h1>
           <p className="mt-1 text-sm text-ink2">Rights&apos; TRPG 아카이빙 콘텐츠를 신속하게 관리하는 도구입니다.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <span className="pixel-badge bg-cream">{admin.name} ({admin.email})</span>
+          <Link href="/admin/settings" className="pixel-btn-sm">
+            비밀번호 변경
+          </Link>
           <button onClick={handleLogout} className="pixel-btn-sm">
             로그아웃
           </button>
@@ -183,6 +211,18 @@ export default function DashboardClient() {
             <StatCard label="보관중인 굿즈" value={counts.goods} color="bg-pastelMint" />
             <StatCard label="방명록 메시지" value={guestbookTotal} color="bg-skyblue" />
           </div>
+
+          {legacyCount > 0 && (
+            <div className="pixel-panel mb-6 flex flex-wrap items-center justify-between gap-3 border-red-300 bg-red-50 p-4">
+              <p className="text-sm text-ink">
+                이 앱 형식이 아닌 예전 캐릭터 데이터 <strong>{legacyCount}개</strong>가 발견됐습니다
+                (샤로츠/다렉/아로스와는 무관 — 안전하게 지울 수 있습니다).
+              </p>
+              <button onClick={handlePurgeLegacy} disabled={purging} className="pixel-btn-sm shrink-0 text-red-600">
+                {purging ? "삭제중..." : `예전 데이터 ${legacyCount}개 한번에 삭제`}
+              </button>
+            </div>
+          )}
 
           {/* Mobile tab pills (desktop uses the sidebar instead) */}
           <div className="mb-4 flex gap-2 overflow-x-auto pb-1 md:hidden">
