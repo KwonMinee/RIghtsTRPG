@@ -8,7 +8,8 @@
     "start": "next start",
     "seed": "node scripts/seed.mjs",
     "cleanup:characters": "node scripts/cleanup-characters.mjs",
-    "reset:characters": "node scripts/reset-characters.mjs"
+    "reset:characters": "node scripts/reset-characters.mjs",
+    "purge:legacy-characters": "node scripts/purge-legacy-characters.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
