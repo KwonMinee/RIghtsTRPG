@@ -30,57 +30,40 @@ const Character = mongoose.model("Character", CharacterSchema);
 const Scenario = mongoose.model("Scenario", ScenarioSchema);
 const Admin = mongoose.model("Admin", AdminSchema);
 
+// 캐릭터 데이터는 이름 / 종족 / 클래스 / 성향 / 배경 / 이미지만 관리합니다.
+// slug(URL용 고유 주소), 카드 색상, 정렬 순서는 아래에서 배열 순서에 맞춰
+// 자동으로 채워집니다 (CHARACTER_SLUGS, CARD_COLORS 참고).
 const CHARACTERS = [
   {
-    slug: "sarotz",
     name: "샤로츠",
-    nameEn: "Sarotz",
-    title: "숲의 감시자",
     race: "우드엘프",
     className: "레인저",
     alignment: "중립 선",
-    level: 5,
-    hp: 44,
-    maxHp: 44,
     image: "/assets/sarotz-ranger.png",
-    cardColor: "mint",
     background: "새벽녘 숲 그늘에서 조용히 활시위를 당기는 치명적이고 은밀한 숲의 감시자.",
-    order: 0,
   },
   {
-    slug: "darek",
     name: "다렉",
-    nameEn: "Darek",
-    title: "산맥의 파괴자",
     race: "드워프",
     className: "바바리안",
     alignment: "질서 중립",
-    level: 5,
-    hp: 58,
-    maxHp: 58,
     image: "/assets/darek-barbarian.png",
-    cardColor: "yellow",
     background:
       "산맥의 수호자, 굳센 의지와 거대한 대지분쇄기 도끼를 쥐고 아군을 엄호하는 돌격대장.",
-    order: 1,
   },
   {
-    slug: "aros",
     name: "아로스",
-    nameEn: "Aros",
-    title: "매혹적인 하프 연주자",
     race: "티플링",
     className: "바드",
     alignment: "혼돈 선",
-    level: 5,
-    hp: 38,
-    maxHp: 38,
     image: "/assets/aros-bard.png",
-    cardColor: "pink",
     background: "환상적인 음률과 교묘한 혀놀림으로 운명을 조율하는 매혹적인 하프 연주자.",
-    order: 2,
   },
 ];
+
+// CHARACTERS 배열과 같은 순서로 매칭됩니다 (0번=샤로츠, 1번=다렉, 2번=아로스).
+const CHARACTER_SLUGS = ["sarotz", "darek", "aros"];
+const CARD_COLORS = ["mint", "yellow", "pink"];
 
 const SCENARIOS = [
   {
@@ -140,12 +123,18 @@ async function main() {
   await mongoose.connect(MONGODB_URI);
   console.log("MongoDB에 연결되었습니다.");
 
-  for (const data of CHARACTERS) {
+  for (let i = 0; i < CHARACTERS.length; i++) {
+    const data = {
+      ...CHARACTERS[i],
+      slug: CHARACTER_SLUGS[i],
+      cardColor: CARD_COLORS[i % CARD_COLORS.length],
+      order: i,
+    };
     const res = await Character.updateOne({ slug: data.slug }, { $setOnInsert: data }, { upsert: true });
     console.log(res.upsertedCount ? `+ 캐릭터 생성: ${data.name}` : `= 캐릭터 이미 존재: ${data.name}`);
   }
 
-  const savedCharacters = await Character.find({ slug: { $in: CHARACTERS.map((c) => c.slug) } });
+  const savedCharacters = await Character.find({ slug: { $in: CHARACTER_SLUGS } });
   const bySlug = Object.fromEntries(savedCharacters.map((c) => [c.slug, c._id]));
 
   const participantsByScenario = {

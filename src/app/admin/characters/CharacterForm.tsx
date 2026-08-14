@@ -4,6 +4,16 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Character } from "@/types";
 
+const CARD_COLORS = ["yellow", "pink", "mint"] as const;
+
+// Characters don't ask the admin to pick a card color — it's derived from
+// the name so it stays stable across edits but still varies per character.
+function autoCardColor(seed: string) {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  return CARD_COLORS[hash % CARD_COLORS.length];
+}
+
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -17,15 +27,9 @@ export default function CharacterForm({ id, initial }: { id?: string; initial?: 
   const router = useRouter();
   const [form, setForm] = useState({
     name: initial?.name || "",
-    nameEn: initial?.nameEn || "",
-    title: initial?.title || "",
     race: initial?.race || "",
     className: initial?.className || "",
     alignment: initial?.alignment || "",
-    level: initial?.level ?? 1,
-    hp: initial?.hp ?? 10,
-    maxHp: initial?.maxHp ?? 10,
-    cardColor: initial?.cardColor || "yellow",
     background: initial?.background || "",
   });
   const [image, setImage] = useState(initial?.image || "");
@@ -53,10 +57,11 @@ export default function CharacterForm({ id, initial }: { id?: string; initial?: 
     try {
       const url = id ? `/api/characters/${id}` : "/api/characters";
       const method = id ? "PATCH" : "POST";
+      const cardColor = initial?.cardColor || autoCardColor(form.name);
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, image }),
+        body: JSON.stringify({ ...form, image, cardColor }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -73,17 +78,14 @@ export default function CharacterForm({ id, initial }: { id?: string; initial?: 
 
   return (
     <form onSubmit={handleSubmit} className="pixel-panel space-y-4 p-6">
-      <div className="grid gap-4 md:grid-cols-2">
-        <Field label="이름 (한글)">
-          <input className="pixel-input" value={form.name} onChange={(e) => update("name", e.target.value)} required />
-        </Field>
-        <Field label="이름 (영문)">
-          <input className="pixel-input" value={form.nameEn} onChange={(e) => update("nameEn", e.target.value)} placeholder="Sarotz" />
-        </Field>
-      </div>
-
-      <Field label="부제 / 별명">
-        <input className="pixel-input" value={form.title} onChange={(e) => update("title", e.target.value)} placeholder="산맥의 파괴자" />
+      <Field label="이름">
+        <input
+          className="pixel-input"
+          value={form.name}
+          onChange={(e) => update("name", e.target.value)}
+          placeholder="샤로츠"
+          required
+        />
       </Field>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -97,33 +99,6 @@ export default function CharacterForm({ id, initial }: { id?: string; initial?: 
           <input className="pixel-input" value={form.alignment} onChange={(e) => update("alignment", e.target.value)} placeholder="질서 중립" />
         </Field>
       </div>
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <Field label="레벨">
-          <input type="number" min={1} className="pixel-input" value={form.level} onChange={(e) => update("level", Number(e.target.value))} />
-        </Field>
-        <Field label="현재 HP">
-          <input type="number" min={0} className="pixel-input" value={form.hp} onChange={(e) => update("hp", Number(e.target.value))} />
-        </Field>
-        <Field label="최대 HP">
-          <input type="number" min={0} className="pixel-input" value={form.maxHp} onChange={(e) => update("maxHp", Number(e.target.value))} />
-        </Field>
-      </div>
-
-      <Field label="카드 색상">
-        <div className="flex gap-2">
-          {(["yellow", "pink", "mint"] as const).map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => update("cardColor", c)}
-              className={`h-9 w-9 rounded-md border-2 border-ink ${
-                c === "yellow" ? "bg-pastelYellow" : c === "pink" ? "bg-pastelPink" : "bg-pastelMint"
-              } ${form.cardColor === c ? "ring-2 ring-ink ring-offset-2" : ""}`}
-            />
-          ))}
-        </div>
-      </Field>
 
       <Field label="캐릭터 이미지">
         <input type="file" accept="image/*" onChange={handleImage} className="text-sm" />

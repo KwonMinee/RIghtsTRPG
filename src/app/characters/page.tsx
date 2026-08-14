@@ -49,15 +49,13 @@ export default async function CharactersPage() {
                   ) : null}
                 </div>
                 <div>
-                  <h3 className="font-pixel text-lg text-ink">
-                    {c.name} {c.nameEn ? `(${c.nameEn})` : ""}
-                  </h3>
+                  <h3 className="font-pixel text-lg text-ink">{c.name}</h3>
                   <span className="pixel-badge mt-1 bg-white/70">
                     {[c.race, c.className].filter(Boolean).join(" ")}
                   </span>
                 </div>
               </div>
-              <p className="flex-1 text-sm leading-relaxed text-ink/90">{c.title}</p>
+              <p className="flex-1 line-clamp-2 text-sm leading-relaxed text-ink/90">{c.background}</p>
               <span className="mt-4 text-sm font-semibold text-ink">캐릭터 시트 및 일지 보기 →</span>
             </Link>
           ))}

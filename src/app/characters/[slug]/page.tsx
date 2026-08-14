@@ -24,17 +24,10 @@ export default async function CharacterDetailPage({ params }: { params: { slug: 
               이미지 없음
             </div>
           )}
-          <div className="grid grid-cols-2 gap-2 border-t-2 border-ink bg-cream p-3">
-            <div className="pixel-badge justify-center bg-pastelYellow">LEVEL {String(character.level).padStart(2, "0")}</div>
-            <div className="pixel-badge justify-center bg-pastelPink">HP {character.hp}/{character.maxHp}</div>
-          </div>
         </div>
 
         <div className="flex-1">
-          <h1 className="font-pixel text-2xl text-ink">
-            {character.name} {character.nameEn ? `(${character.nameEn})` : ""}{" "}
-            <span className="text-lg text-ink2">{character.title}</span>
-          </h1>
+          <h1 className="font-pixel text-2xl text-ink">{character.name}</h1>
           <div className="mt-3 flex flex-wrap gap-2">
             {character.race && <span className="pixel-badge">{character.race}</span>}
             {character.className && <span className="pixel-badge">{character.className}</span>}
